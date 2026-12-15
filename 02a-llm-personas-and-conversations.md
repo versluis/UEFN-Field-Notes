@@ -777,3 +777,36 @@ All six Character Definitions: `displayName` set, `showNamePlate` **Always**, `s
 - **Ruled out:** `maxTrackersOnHUD` (governs tracker devices only), spawner property overrides, distance (`bLimitNamePlateMaxDistance` false), focus (`Never`), line of sight (`AlwaysShow`).
 - **Unproven hypothesis:** an interaction with the persona / conversation UI, since every affected NPC carries a persona. **Untested with a persona-less NPC** — that is the one experiment that would settle it.
 - ⭐ **Decision: do not rely on NPC nameplates for anything players need.** Use **signs or plaques beside each persona** (name + subject) and a **`map_indicator_device`** per persona for the map ([03-devices-and-interaction.md](03-devices-and-interaction.md)). Leave Island Settings on Always so any nameplates that do appear are a bonus.
+
+---
+
+## ✅⭐ Conversation camera — the RPG lean-in, without locking the player (5 Oct 2026)
+
+The gamepad's left-trigger zoom already feels like a dialogue camera, so the idea was to do that automatically when a conversation starts. Built and play-tested the same evening; right on the first try.
+
+### What Verse can and can't do
+
+- ⛔ **The trigger zoom itself is out of reach.** `ZoomIn` / `ZoomOut` exist in the `Verse.org` digest **only as input actions**, so Verse can *listen* for the press but never *perform* it.
+- ⛔ **Scene Graph cameras** (`/Fortnite.com/SceneGraphCameras`: `fort_fixed_angle_camera_modifier`, an orbit modifier, `perspective_camera_component.FieldOfViewDegrees`) give fine control but are `@experimental`, **which blocks publishing**. Not used.
+- ✅ **Gameplay camera devices are the production route.** `gameplay_camera_device` (abstract) has `AddTo(Agent)` / `RemoveFrom(Agent)` / `AddToAll` / `RemoveFromAll` / `Enable` / `Disable`. Concrete subclasses: `fixed_point`, `first_person`, `fixed_angle` and `orbit`. **Removing the device returns the player to their previous camera**, so there is nothing to restore by hand.
+
+### The build
+
+- **One Orbit Camera device for the whole island.** It follows the **player**, not the persona, so a single device serves every persona. Catalogue asset: `/CRD_CameraModes/SetupAssets/PID_CP_Devices_Orbit`.
+- **The manager device** holds it as `@editable ConversationCamera : gameplay_camera_orbit_device`, with on/off methods. ⭐ **A per-player hold count** means the camera goes on at 0 → 1 and off at 1 → 0, so **overlapping persona radii cannot drop the zoom part-way**.
+- **The shared persona behaviour** calls on-camera where it sets the conversation target and greeting, and off-camera where it clears the target and hides the caption. **No change to the Character Definitions.**
+- Log both transitions, including the hold count — that is what shows an overlap mid-handover.
+
+### Device settings (all tuning lives on the device, so no recompile is needed)
+
+- ⚠️ **Add to Players on Start defaults to ON.** Turn it off, or every player is in the conversation camera from spawn.
+- **Transition In / Out Time defaults to 0.2 s**, which reads as a cut. **1.0 s Ease-In-Out** felt natural.
+- **Field of View 70** (default 80). Distance 100 and offsets Y 50 / Z 75 left at their defaults; over-the-shoulder framing was right first time.
+
+### ⭐ The unplanned win: it is not locked off
+
+The Orbit camera is built to be rotated by the player, so during the conversation the visitor **can still look around and frame the persona themselves**. RPG dialogue cameras usually lock the player into an exact shot, which never feels quite natural; this keeps the cinematic lean-in without taking control away. If a locked shot is ever wanted, the Fixed Angle and Fixed Point devices are the alternatives.
+
+### Tooling note
+
+`PlaceDevice` and `ObjectTools.set_properties` (transitions, FOV, Add to Players on Start) worked and read back. ⚠️ **Assigning the device to the manager's `@editable` over MCP failed** (`SetDeviceProperty`: *"is not valid gameplay_camera_orbit_device"*) — the same limit recorded in [05-editor-and-tooling.md](05-editor-and-tooling.md). **Set device references in the Details panel, then compile before pushing.**

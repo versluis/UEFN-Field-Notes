@@ -57,6 +57,15 @@ From Epic's living UEFN roadmap (screenshots reviewed Q3 2026 → Q2 2027):
 - **Scene Graph NPC timing:** *AI Navigation in Scene Graph* and *AI Perception in Scene Graph* (both Q4 2026, experimental) are the missing organs for a Scene Graph-authored NPC; *Interactive Scene Graph UI* Q1 2027 (low confidence). A from-scratch Scene Graph NPC project realistically starts after these land, not before.
 - **New Verse VM in progress (high confidence):** expect compile/runtime behaviour shifts on version-update days — check the digest and [01-verse-language-and-compiler.md](01-verse-language-and-compiler.md) against reality after every UEFN update.
 
+### 📡 Announced 2 Dec 2026 — custom player character outfits (v44.00, 5 Dec 2026)
+
+Sources: [Custom player character outfits are coming to UEFN](https://www.fortnite.com/news/custom-player-character-outfits-are-coming-to-uefn) · [v44.00 forum announcement](https://forums.unrealengine.com/t/fortnite-ecosystem-v44-00-coming-december-5/2876324)
+
+- ⭐ **Player outfit override, production-ready.** A custom outfit can replace the player's equipped Fortnite outfit, set up with Verse, and is **publishable from day one** — not experimental. Two routes: **Unreal Canvas** (text or image prompt → mesh auto-fitted to the Fortnite skeleton), or **import your own skeletal mesh skinned to the Fortnite skeleton**.
+- ⛔ **Fortnite (humanoid) skeleton only.** This does **not** unblock a non-humanoid Scene Graph NPC — a quadruped still waits on custom skeletons plus AI Navigation/Perception in Scene Graph (see the roadmap annotations above).
+- 🔍 **NPC angle — hypothesis only:** could the same outfit asset drive NPC Character Definitions, given the NPC Spawner already accepts custom imported meshes? **Check the v44.00 docs before assuming anything** — this is exactly the shape of claim [08-trusting-ai-on-uefn.md](08-trusting-ai-on-uefn.md) says to verify rather than reason about.
+- ⚠️ **Payout eligibility changes** for islands that permanently override outfits; recreating existing Fortnite outfits, or selling replacement outfits, is prohibited (reportedly new Developer Rule 1.23). Check the current rules before shipping anything that overrides an outfit.
+
 ## Hardware notes
 
 Findings from the machines these notes were produced on; generalizable parts marked.
